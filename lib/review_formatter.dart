@@ -2,21 +2,34 @@ class ReviewFormatter {
   const ReviewFormatter();
 
   String normalizeLine(String line) {
-    return line.trim();
+    return line.replaceAll('\t', '  ').trimRight();
   }
 
   List<String> normalizeAll(List<String> lines) {
-    final out = <String>[];
+    final output = <String>[];
     for (final line in lines) {
-      out.add(normalizeLine(line));
+      final normalized = normalizeLine(line);
+      if (normalized.isEmpty) {
+        continue;
+      }
+      output.add(normalized);
     }
-    return out;
+    return output;
   }
 
   String summarizeIssues(List<String> issues) {
     if (issues.isEmpty) {
-      return 'No issues';
+      return 'No actionable issues.';
     }
-    return issues.join(', ');
+
+    final buffer = StringBuffer();
+    for (var i = 0; i < issues.length; i += 1) {
+      buffer.writeln('${i + 1}. ${issues[i]}');
+    }
+    return buffer.toString().trimRight();
+  }
+
+  String buildFindingTitle(String path, int line) {
+    return '$path:$line';
   }
 }
